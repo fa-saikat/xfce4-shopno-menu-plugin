@@ -21,6 +21,7 @@
 #include "config.h"
 
 #include <gtk/gtk.h>
+#include <stdio.h>
 
 #include "shopno-default-apps.h"
 #include "shopno-menu-window.h"
@@ -29,12 +30,14 @@ static gboolean opt_blur = FALSE;
 static gboolean opt_no_grab = FALSE;
 static gboolean opt_no_recent = FALSE;
 static gchar  **opt_pinned = NULL;
+static gchar   *opt_size = NULL;
 
 static const GOptionEntry entries[] =
 {
   { "blur", 0, 0, G_OPTION_ARG_NONE, &opt_blur, "Use the blur style", NULL },
   { "no-grab", 0, 0, G_OPTION_ARG_NONE, &opt_no_grab, "Do not grab the keyboard and pointer", NULL },
   { "no-recent", 0, 0, G_OPTION_ARG_NONE, &opt_no_recent, "Hide the recent apps row", NULL },
+  { "size", 0, 0, G_OPTION_ARG_STRING, &opt_size, "Space the menu may use, as on a small screen", "WxH" },
   { "pin", 0, 0, G_OPTION_ARG_STRING_ARRAY, &opt_pinned, "Pin a desktop id (repeatable)", "ID" },
   { NULL }
 };
@@ -48,11 +51,19 @@ main (int    argc,
   ShopnoMenuSettings *settings;
   GtkWidget          *window;
   GError             *error = NULL;
+  gint                width = 0;
+  gint                height = 0;
 
   if (!gtk_init_with_args (&argc, &argv, NULL, entries, NULL, &error))
     {
       g_printerr ("%s\n", error->message);
       g_error_free (error);
+      return 1;
+    }
+
+  if (opt_size != NULL && sscanf (opt_size, "%dx%d", &width, &height) != 2)
+    {
+      g_printerr ("Invalid size \"%s\", expected WxH\n", opt_size);
       return 1;
     }
 
@@ -67,6 +78,7 @@ main (int    argc,
 
   window = shopno_menu_window_new (settings);
   shopno_menu_window_set_grab_input (SHOPNO_MENU_WINDOW (window), !opt_no_grab);
+  shopno_menu_window_set_size_limit (SHOPNO_MENU_WINDOW (window), width, height);
   g_signal_connect (window, "hide", G_CALLBACK (gtk_main_quit), NULL);
 
   shopno_menu_window_popup (SHOPNO_MENU_WINDOW (window), 100, 100);
@@ -75,6 +87,7 @@ main (int    argc,
   gtk_widget_destroy (window);
   g_object_unref (settings);
   g_strfreev (opt_pinned);
+  g_free (opt_size);
 
   return 0;
 }

@@ -23,9 +23,12 @@
 #include "shopno-menu-window.h"
 #include "shopno-session.h"
 
-/* Size of the menu at 100% scale */
-#define MENU_WIDTH  720
-#define MENU_HEIGHT 720
+/* Size of the menu at 100% scale. On small screens it shrinks to fit,
+ * down to the minimum; the pages scroll, so it only shows fewer rows. */
+#define MENU_WIDTH      720
+#define MENU_HEIGHT     720
+#define MENU_MIN_WIDTH  480
+#define MENU_MIN_HEIGHT 480
 
 #define GRID_COLUMNS       6
 #define CATEGORY_COLUMNS   4
@@ -99,6 +102,8 @@ struct _ShopnoMenuWindow
   gulong              app_menu_target_id;
 
   gboolean            grab_input;
+  gint                width;
+  gint                height;
   GdkSeat            *grab_seat;
   guint               grab_retry_id;
   guint               grab_retries;
@@ -1849,7 +1854,9 @@ shopno_menu_window_init (ShopnoMenuWindow *self)
   g_object_unref (group);
 
   self->frame = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-  gtk_widget_set_size_request (self->frame, MENU_WIDTH, MENU_HEIGHT);
+  self->width = MENU_WIDTH;
+  self->height = MENU_HEIGHT;
+  gtk_widget_set_size_request (self->frame, self->width, self->height);
   gtk_style_context_add_class (gtk_widget_get_style_context (self->frame), "shopno-menu-frame");
   gtk_container_add (GTK_CONTAINER (self), self->frame);
 
@@ -2014,6 +2021,36 @@ shopno_menu_window_popup (ShopnoMenuWindow *window,
 
   gtk_window_move (GTK_WINDOW (window), x, y);
   gtk_window_present_with_time (GTK_WINDOW (window), gtk_get_current_event_time ());
+}
+
+
+
+/* Fit the menu into the space the panel leaves next to its button. A
+ * limit of 0 or less means no limit. */
+void
+shopno_menu_window_set_size_limit (ShopnoMenuWindow *window,
+                                   gint              max_width,
+                                   gint              max_height)
+{
+  gint width = max_width > 0 ? CLAMP (max_width, MENU_MIN_WIDTH, MENU_WIDTH) : MENU_WIDTH;
+  gint height = max_height > 0 ? CLAMP (max_height, MENU_MIN_HEIGHT, MENU_HEIGHT) : MENU_HEIGHT;
+  GtkStyleContext *context;
+
+  g_return_if_fail (SHOPNO_IS_MENU_WINDOW (window));
+
+  if (width == window->width && height == window->height)
+    return;
+
+  window->width = width;
+  window->height = height;
+  gtk_widget_set_size_request (window->frame, width, height);
+
+  /* Tighter spacing, so a short menu still shows some of All apps */
+  context = gtk_widget_get_style_context (GTK_WIDGET (window));
+  if (width < MENU_WIDTH || height < MENU_HEIGHT)
+    gtk_style_context_add_class (context, "compact");
+  else
+    gtk_style_context_remove_class (context, "compact");
 }
 
 

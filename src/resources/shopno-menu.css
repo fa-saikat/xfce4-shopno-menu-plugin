@@ -255,3 +255,41 @@ window:not(.composited) .shopno-menu-footer {
 .shopno-menu-user {
   padding-left: 8px;
 }
+
+/* Compact: the menu shrank to fit a small screen */
+
+.compact .shopno-menu-header {
+  padding: 12px 20px;
+}
+
+.compact .shopno-menu-footer {
+  padding: 6px 32px;
+}
+
+.compact .shopno-menu-page {
+  padding: 0 20px 16px 20px;
+}
+
+.compact .shopno-menu-section-title {
+  margin: 12px 8px 4px 8px;
+}
+
+.compact .shopno-menu-section-header {
+  margin-top: 10px;
+}
+
+.compact .shopno-menu-section-header .shopno-menu-section-title {
+  margin: 0;
+}
+
+.compact .shopno-menu-all-header {
+  margin: 12px 0 4px 0;
+}
+
+.compact .shopno-menu-all-header .shopno-menu-section-title {
+  margin: 0 8px;
+}
+
+.compact .shopno-app-tile.grid {
+  padding: 8px 4px 6px 4px;
+}

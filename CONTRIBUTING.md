@@ -36,8 +36,10 @@ meson compile -C build
 ```
 
 `--no-grab` stops the menu from capturing all keyboard and mouse input.
-Other options: `--blur`, `--no-recent`, and `--pin ID` (repeatable) to pin
-desktop ids such as `firefox-esr.desktop`. Settings are not saved.
+Other options: `--blur`, `--no-recent`, `--pin ID` (repeatable) to pin
+desktop ids such as `firefox-esr.desktop`, and `--size WxH` to fit the menu
+into the space a small screen would leave, for example `--size 614x695` for
+1024 × 768 with a 48 px panel. Settings are not saved.
 
 ## Code style
 

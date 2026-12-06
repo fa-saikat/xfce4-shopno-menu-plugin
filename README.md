@@ -105,7 +105,8 @@ Shopno Menu does much less today:
   dialogs and blur. There are no options for the menu's size, layout, columns,
   icon sizes or position. You can restyle it with CSS (see
   [Theming](#theming)), but that is for people comfortable editing `gtk.css`.
-- **Fixed size.** The menu is 720 × 720 pixels and can't be resized.
+- **No size option.** The menu is 720 × 720 pixels. On smaller screens it
+  shrinks to fit (down to 480 × 480), but you can't pick its size yourself.
 - **No command-line options.** `xfce4-popup-shopno-menu` toggles the menu at
   the panel button. There is no option to open it at the pointer or the centre
   of the screen.
