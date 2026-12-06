@@ -48,6 +48,7 @@ shopno_menu_dialog_show (XfcePanelPlugin    *plugin,
   GtkWidget *label;
   GtkWidget *entry;
   GtkWidget *check;
+  GtkWidget *combo;
   gchar     *markup;
 
   g_return_if_fail (XFCE_IS_PANEL_PLUGIN (plugin));
@@ -83,15 +84,27 @@ shopno_menu_dialog_show (XfcePanelPlugin    *plugin,
   g_object_bind_property (settings, "button-icon", entry, "text", BINDING_FLAGS);
   gtk_grid_attach (GTK_GRID (grid), entry, 1, 0, 1, 1);
 
+  label = gtk_label_new_with_mnemonic (_("App icon si_ze:"));
+  gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+  gtk_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
+
+  combo = gtk_combo_box_text_new ();
+  gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (combo), SHOPNO_MENU_ICONS_SMALL, _("Small"));
+  gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (combo), SHOPNO_MENU_ICONS_MEDIUM, _("Medium"));
+  gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (combo), SHOPNO_MENU_ICONS_LARGE, _("Large"));
+  gtk_label_set_mnemonic_widget (GTK_LABEL (label), combo);
+  g_object_bind_property (settings, "icon-size", combo, "active-id", BINDING_FLAGS);
+  gtk_grid_attach (GTK_GRID (grid), combo, 1, 1, 1, 1);
+
   check = shopno_menu_dialog_check_new (settings, "show-recent", _("Show _recently used apps"));
-  gtk_grid_attach (GTK_GRID (grid), check, 0, 1, 2, 1);
+  gtk_grid_attach (GTK_GRID (grid), check, 0, 2, 2, 1);
 
   check = shopno_menu_dialog_check_new (settings, "show-settings-dialogs", _("Show _settings dialogs in All apps"));
   gtk_widget_set_tooltip_text (check, _("Settings dialogs can always be found by searching"));
-  gtk_grid_attach (GTK_GRID (grid), check, 0, 2, 2, 1);
+  gtk_grid_attach (GTK_GRID (grid), check, 0, 3, 2, 1);
 
   check = shopno_menu_dialog_check_new (settings, "enable-blur", _("_Blur the background behind the menu"));
-  gtk_grid_attach (GTK_GRID (grid), check, 0, 3, 2, 1);
+  gtk_grid_attach (GTK_GRID (grid), check, 0, 4, 2, 1);
 
   markup = g_strdup_printf ("<small>%s <a href=\"%s\">%s</a></small>",
                             _("Blur needs the picom compositor with the Shopno Menu rules."),
@@ -103,7 +116,7 @@ shopno_menu_dialog_show (XfcePanelPlugin    *plugin,
   gtk_label_set_max_width_chars (GTK_LABEL (label), 50);
   gtk_widget_set_margin_start (label, 24);
   gtk_style_context_add_class (gtk_widget_get_style_context (label), "dim-label");
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 4, 2, 1);
+  gtk_grid_attach (GTK_GRID (grid), label, 0, 5, 2, 1);
   g_free (markup);
 
   gtk_widget_show_all (dialog);

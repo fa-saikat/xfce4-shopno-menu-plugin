@@ -18,12 +18,38 @@
 
 #include "shopno-app-tile.h"
 
-#define TILE_ICON_SIZE          32
-#define ROW_ICON_SIZE           24
-#define CATEGORY_ICON_SIZE      32
 #define CATEGORY_PREVIEW_ICONS  4
 #define FALLBACK_ICON           "application-x-executable"
 #define ITEM_KEY                "shopno-item"
+
+/* Icon sizes in pixels for each preset. Medium matches the sizes used
+ * before the setting existed. */
+typedef struct
+{
+  gint grid;     /* grid tiles: Pinned, Recent, All apps grid, a category */
+  gint list;     /* search results, with a description under the name */
+  gint row;      /* the All apps list view */
+  gint category; /* the 2x2 preview on a category card */
+  gint spacing;  /* between the icons of that preview */
+} ShopnoAppIconSizes;
+
+static const ShopnoAppIconSizes icon_sizes[] =
+{
+  [SHOPNO_APP_ICON_SMALL]  = { 24, 24, 16, 24, 12 },
+  [SHOPNO_APP_ICON_MEDIUM] = { 32, 32, 24, 32, 16 },
+  [SHOPNO_APP_ICON_LARGE]  = { 48, 40, 32, 40, 16 },
+};
+
+
+
+static const ShopnoAppIconSizes *
+shopno_app_icon_sizes (ShopnoAppIconSize icon_size)
+{
+  if ((guint) icon_size >= G_N_ELEMENTS (icon_sizes))
+    icon_size = SHOPNO_APP_ICON_MEDIUM;
+
+  return &icon_sizes[icon_size];
+}
 
 
 
@@ -90,14 +116,16 @@ shopno_app_tile_label_new (const gchar *text,
 
 GtkWidget *
 shopno_app_tile_new (GarconMenuItem      *item,
-                     ShopnoAppTileLayout  layout)
+                     ShopnoAppTileLayout  layout,
+                     ShopnoAppIconSize    icon_size)
 {
-  const gchar *name = garcon_menu_item_get_name (item);
-  const gchar *comment = garcon_menu_item_get_comment (item);
-  GtkWidget   *tile;
-  GtkWidget   *label;
-  GtkWidget   *text_box;
-  gboolean     is_row = layout == SHOPNO_APP_TILE_ROW;
+  const ShopnoAppIconSizes *sizes = shopno_app_icon_sizes (icon_size);
+  const gchar              *name = garcon_menu_item_get_name (item);
+  const gchar              *comment = garcon_menu_item_get_comment (item);
+  GtkWidget                *tile;
+  GtkWidget                *label;
+  GtkWidget                *text_box;
+  gboolean                  is_row = layout == SHOPNO_APP_TILE_ROW;
 
   g_return_val_if_fail (GARCON_IS_MENU_ITEM (item), NULL);
 
@@ -106,7 +134,7 @@ shopno_app_tile_new (GarconMenuItem      *item,
       tile = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
       gtk_style_context_add_class (gtk_widget_get_style_context (tile), "grid");
       gtk_box_pack_start (GTK_BOX (tile),
-                          shopno_app_icon_new (garcon_menu_item_get_icon_name (item), TILE_ICON_SIZE),
+                          shopno_app_icon_new (garcon_menu_item_get_icon_name (item), sizes->grid),
                           FALSE, FALSE, 0);
 
       label = shopno_app_tile_label_new (name, "shopno-app-name");
@@ -138,7 +166,7 @@ shopno_app_tile_new (GarconMenuItem      *item,
       gtk_style_context_add_class (gtk_widget_get_style_context (tile), is_row ? "row" : "list");
       gtk_box_pack_start (GTK_BOX (tile),
                           shopno_app_icon_new (garcon_menu_item_get_icon_name (item),
-                                               is_row ? ROW_ICON_SIZE : TILE_ICON_SIZE),
+                                               is_row ? sizes->row : sizes->list),
                           FALSE, FALSE, 0);
 
       text_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
@@ -184,11 +212,13 @@ shopno_app_tile_get_item (GtkWidget *tile)
 
 
 GtkWidget *
-shopno_category_card_new (ShopnoAppCategory *category)
+shopno_category_card_new (ShopnoAppCategory *category,
+                          ShopnoAppIconSize  icon_size)
 {
-  GtkWidget *card;
-  GtkWidget *preview;
-  GtkWidget *label;
+  const ShopnoAppIconSizes *sizes = shopno_app_icon_sizes (icon_size);
+  GtkWidget                *card;
+  GtkWidget                *preview;
+  GtkWidget                *label;
 
   g_return_val_if_fail (category != NULL, NULL);
 
@@ -197,8 +227,8 @@ shopno_category_card_new (ShopnoAppCategory *category)
 
   /* A 2x2 preview of the first apps, like the Windows 11 category view */
   preview = gtk_grid_new ();
-  gtk_grid_set_row_spacing (GTK_GRID (preview), 16);
-  gtk_grid_set_column_spacing (GTK_GRID (preview), 16);
+  gtk_grid_set_row_spacing (GTK_GRID (preview), sizes->spacing);
+  gtk_grid_set_column_spacing (GTK_GRID (preview), sizes->spacing);
   gtk_widget_set_halign (preview, GTK_ALIGN_CENTER);
   gtk_style_context_add_class (gtk_widget_get_style_context (preview), "shopno-category-preview");
   gtk_box_pack_start (GTK_BOX (card), preview, FALSE, FALSE, 0);
@@ -211,13 +241,13 @@ shopno_category_card_new (ShopnoAppCategory *category)
         {
           GarconMenuItem *item = g_ptr_array_index (category->items, i);
 
-          icon = shopno_app_icon_new (garcon_menu_item_get_icon_name (item), CATEGORY_ICON_SIZE);
+          icon = shopno_app_icon_new (garcon_menu_item_get_icon_name (item), sizes->category);
         }
       else
         {
           /* Keep the card size constant for categories with few apps */
           icon = gtk_image_new ();
-          gtk_widget_set_size_request (icon, CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE);
+          gtk_widget_set_size_request (icon, sizes->category, sizes->category);
         }
 
       gtk_grid_attach (GTK_GRID (preview), icon, i % 2, i / 2, 1, 1);

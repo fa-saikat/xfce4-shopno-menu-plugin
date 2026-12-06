@@ -27,6 +27,11 @@ G_BEGIN_DECLS
 #define SHOPNO_MENU_VIEW_GRID     "grid"
 #define SHOPNO_MENU_VIEW_LIST     "list"
 
+/* Values of the icon-size property, the size of the app icons */
+#define SHOPNO_MENU_ICONS_SMALL  "small"
+#define SHOPNO_MENU_ICONS_MEDIUM "medium"
+#define SHOPNO_MENU_ICONS_LARGE  "large"
+
 #define SHOPNO_TYPE_MENU_SETTINGS (shopno_menu_settings_get_type ())
 G_DECLARE_FINAL_TYPE (ShopnoMenuSettings, shopno_menu_settings, SHOPNO, MENU_SETTINGS, GObject)
 
@@ -56,6 +61,7 @@ gboolean             shopno_menu_settings_get_show_recent (ShopnoMenuSettings *s
 gboolean             shopno_menu_settings_get_enable_blur (ShopnoMenuSettings *settings);
 const gchar         *shopno_menu_settings_get_button_icon (ShopnoMenuSettings *settings);
 const gchar         *shopno_menu_settings_get_view_mode   (ShopnoMenuSettings *settings);
+const gchar         *shopno_menu_settings_get_icon_size   (ShopnoMenuSettings *settings);
 gboolean             shopno_menu_settings_get_show_settings_dialogs (ShopnoMenuSettings *settings);
 
 G_END_DECLS

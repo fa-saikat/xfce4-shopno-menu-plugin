@@ -28,14 +28,23 @@ typedef enum
   SHOPNO_APP_TILE_ROW,  /* small icon beside the name */
 } ShopnoAppTileLayout;
 
+typedef enum
+{
+  SHOPNO_APP_ICON_SMALL,
+  SHOPNO_APP_ICON_MEDIUM,
+  SHOPNO_APP_ICON_LARGE,
+} ShopnoAppIconSize;
+
 GtkWidget      *shopno_app_icon_new      (const gchar         *icon_name,
                                           gint                 size);
 
 GtkWidget      *shopno_app_tile_new      (GarconMenuItem      *item,
-                                          ShopnoAppTileLayout  layout);
+                                          ShopnoAppTileLayout  layout,
+                                          ShopnoAppIconSize    icon_size);
 GarconMenuItem *shopno_app_tile_get_item (GtkWidget           *tile);
 
-GtkWidget      *shopno_category_card_new (ShopnoAppCategory   *category);
+GtkWidget      *shopno_category_card_new (ShopnoAppCategory   *category,
+                                          ShopnoAppIconSize    icon_size);
 
 G_END_DECLS
 
