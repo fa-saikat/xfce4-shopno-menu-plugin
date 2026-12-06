@@ -882,6 +882,21 @@ shopno_menu_window_clear (GtkWidget *container)
 
 
 
+static ShopnoAppIconSize
+shopno_menu_window_icon_size (ShopnoMenuWindow *self)
+{
+  const gchar *size = shopno_menu_settings_get_icon_size (self->settings);
+
+  if (g_strcmp0 (size, SHOPNO_MENU_ICONS_SMALL) == 0)
+    return SHOPNO_APP_ICON_SMALL;
+  if (g_strcmp0 (size, SHOPNO_MENU_ICONS_LARGE) == 0)
+    return SHOPNO_APP_ICON_LARGE;
+
+  return SHOPNO_APP_ICON_MEDIUM;
+}
+
+
+
 static guint
 shopno_menu_window_fill_grid (ShopnoMenuWindow    *self,
                               GtkWidget           *grid,
@@ -899,7 +914,8 @@ shopno_menu_window_fill_grid (ShopnoMenuWindow    *self,
       if (item == NULL)
         continue;
 
-      gtk_container_add (GTK_CONTAINER (grid), shopno_app_tile_new (item, SHOPNO_APP_TILE_GRID));
+      gtk_container_add (GTK_CONTAINER (grid),
+                         shopno_app_tile_new (item, SHOPNO_APP_TILE_GRID, shopno_menu_window_icon_size (self)));
       n++;
     }
 
@@ -941,7 +957,7 @@ shopno_menu_window_fill_categories (ShopnoMenuWindow *self)
   for (guint i = 0; i < categories->len; i++)
     {
       ShopnoAppCategory *category = g_ptr_array_index (categories, i);
-      GtkWidget         *card = shopno_category_card_new (category);
+      GtkWidget         *card = shopno_category_card_new (category, shopno_menu_window_icon_size (self));
 
       g_object_set_data (G_OBJECT (card), CATEGORY_KEY, category);
       gtk_container_add (GTK_CONTAINER (self->category_grid), card);
@@ -985,7 +1001,8 @@ shopno_menu_window_fill_letters (ShopnoMenuWindow *self,
         }
 
       gtk_container_add (GTK_CONTAINER (grid),
-                         shopno_app_tile_new (item, as_list ? SHOPNO_APP_TILE_ROW : SHOPNO_APP_TILE_GRID));
+                         shopno_app_tile_new (item, as_list ? SHOPNO_APP_TILE_ROW : SHOPNO_APP_TILE_GRID,
+                                              shopno_menu_window_icon_size (self)));
     }
 
   g_free (letter);
@@ -1103,6 +1120,29 @@ shopno_menu_window_update_settings_dialogs (ShopnoMenuWindow *self)
 
 
 static void
+shopno_menu_window_update_icon_size (ShopnoMenuWindow *self)
+{
+  GtkStyleContext   *context = gtk_widget_get_style_context (GTK_WIDGET (self));
+  ShopnoAppIconSize  size = shopno_menu_window_icon_size (self);
+
+  /* Tile spacing in the CSS follows the icon size */
+  if (size == SHOPNO_APP_ICON_SMALL)
+    gtk_style_context_add_class (context, "icons-small");
+  else
+    gtk_style_context_remove_class (context, "icons-small");
+
+  if (size == SHOPNO_APP_ICON_LARGE)
+    gtk_style_context_add_class (context, "icons-large");
+  else
+    gtk_style_context_remove_class (context, "icons-large");
+
+  self->all_dirty = TRUE;
+  shopno_menu_window_queue_rebuild (self);
+}
+
+
+
+static void
 shopno_menu_window_update_view_mode (ShopnoMenuWindow *self)
 {
   const gchar *mode = shopno_menu_settings_get_view_mode (self->settings);
@@ -1146,7 +1186,8 @@ shopno_menu_window_show_category (ShopnoMenuWindow  *self,
   shopno_menu_window_clear (self->category_apps);
   for (guint i = 0; i < category->items->len; i++)
     gtk_container_add (GTK_CONTAINER (self->category_apps),
-                       shopno_app_tile_new (g_ptr_array_index (category->items, i), SHOPNO_APP_TILE_GRID));
+                       shopno_app_tile_new (g_ptr_array_index (category->items, i), SHOPNO_APP_TILE_GRID,
+                                            shopno_menu_window_icon_size (self)));
 
   adjustment = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->category_scroll));
   gtk_adjustment_set_value (adjustment, 0.0);
@@ -1200,7 +1241,8 @@ shopno_menu_window_search_changed (ShopnoMenuWindow *self)
   results = shopno_app_model_search (self->model, text, MAX_SEARCH_RESULTS);
   for (guint i = 0; i < results->len; i++)
     gtk_container_add (GTK_CONTAINER (self->search_list),
-                       shopno_app_tile_new (g_ptr_array_index (results, i), SHOPNO_APP_TILE_LIST));
+                       shopno_app_tile_new (g_ptr_array_index (results, i), SHOPNO_APP_TILE_LIST,
+                                            shopno_menu_window_icon_size (self)));
 
   gtk_widget_set_visible (self->search_list, results->len > 0);
   gtk_widget_set_visible (self->search_empty, results->len == 0);
@@ -1735,10 +1777,13 @@ shopno_menu_window_constructed (GObject *object)
                             G_CALLBACK (shopno_menu_window_update_view_mode), self);
   g_signal_connect_swapped (self->settings, "notify::show-settings-dialogs",
                             G_CALLBACK (shopno_menu_window_update_settings_dialogs), self);
+  g_signal_connect_swapped (self->settings, "notify::icon-size",
+                            G_CALLBACK (shopno_menu_window_update_icon_size), self);
 
   shopno_menu_window_update_blur (self);
   shopno_menu_window_update_settings_dialogs (self);
   shopno_menu_window_update_view_mode (self);
+  shopno_menu_window_update_icon_size (self);
   shopno_menu_window_rebuild_home (self);
 }
 

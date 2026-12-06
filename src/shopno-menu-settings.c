@@ -26,6 +26,7 @@ enum
   PROP_BUTTON_ICON,
   PROP_VIEW_MODE,
   PROP_SHOW_SETTINGS_DIALOGS,
+  PROP_ICON_SIZE,
   N_PROPERTIES
 };
 
@@ -40,6 +41,7 @@ struct _ShopnoMenuSettings
   gchar    *button_icon;
   gchar    *view_mode;
   gboolean  show_settings_dialogs;
+  gchar    *icon_size;
 };
 
 static GParamSpec *properties[N_PROPERTIES];
@@ -143,6 +145,10 @@ shopno_menu_settings_get_property (GObject    *object,
       g_value_set_boolean (value, self->show_settings_dialogs);
       break;
 
+    case PROP_ICON_SIZE:
+      g_value_set_string (value, self->icon_size);
+      break;
+
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -161,6 +167,7 @@ shopno_menu_settings_set_property (GObject      *object,
   gboolean            bool_value;
   const gchar        *icon;
   const gchar        *mode;
+  const gchar        *size;
 
   switch (prop_id)
     {
@@ -222,6 +229,19 @@ shopno_menu_settings_set_property (GObject      *object,
         }
       break;
 
+    case PROP_ICON_SIZE:
+      size = g_value_get_string (value);
+      /* Unknown values, from a newer version for example, fall back to the default */
+      if (g_strcmp0 (size, SHOPNO_MENU_ICONS_SMALL) != 0 && g_strcmp0 (size, SHOPNO_MENU_ICONS_LARGE) != 0)
+        size = SHOPNO_MENU_ICONS_MEDIUM;
+      if (g_strcmp0 (self->icon_size, size) != 0)
+        {
+          g_free (self->icon_size);
+          self->icon_size = g_strdup (size);
+          g_object_notify_by_pspec (object, pspec);
+        }
+      break;
+
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -239,6 +259,7 @@ shopno_menu_settings_finalize (GObject *object)
   g_strfreev (self->recent);
   g_free (self->button_icon);
   g_free (self->view_mode);
+  g_free (self->icon_size);
 
   G_OBJECT_CLASS (shopno_menu_settings_parent_class)->finalize (object);
 }
@@ -282,6 +303,10 @@ shopno_menu_settings_class_init (ShopnoMenuSettingsClass *klass)
     g_param_spec_boolean ("show-settings-dialogs", NULL, NULL, FALSE,
                           G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
+  properties[PROP_ICON_SIZE] =
+    g_param_spec_string ("icon-size", NULL, NULL, SHOPNO_MENU_ICONS_MEDIUM,
+                         G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+
   g_object_class_install_properties (gobject_class, N_PROPERTIES, properties);
 }
 
@@ -298,6 +323,7 @@ shopno_menu_settings_init (ShopnoMenuSettings *self)
   self->button_icon = g_strdup (SHOPNO_MENU_DEFAULT_ICON);
   self->view_mode = g_strdup (SHOPNO_MENU_VIEW_CATEGORY);
   self->show_settings_dialogs = FALSE;
+  self->icon_size = g_strdup (SHOPNO_MENU_ICONS_MEDIUM);
 }
 
 
@@ -495,6 +521,16 @@ shopno_menu_settings_get_view_mode (ShopnoMenuSettings *settings)
   g_return_val_if_fail (SHOPNO_IS_MENU_SETTINGS (settings), SHOPNO_MENU_VIEW_CATEGORY);
 
   return settings->view_mode;
+}
+
+
+
+const gchar *
+shopno_menu_settings_get_icon_size (ShopnoMenuSettings *settings)
+{
+  g_return_val_if_fail (SHOPNO_IS_MENU_SETTINGS (settings), SHOPNO_MENU_ICONS_MEDIUM);
+
+  return settings->icon_size;
 }
 
 

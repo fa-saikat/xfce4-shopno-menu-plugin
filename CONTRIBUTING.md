@@ -39,7 +39,8 @@ meson compile -C build
 Other options: `--blur`, `--no-recent`, `--pin ID` (repeatable) to pin
 desktop ids such as `firefox-esr.desktop`, and `--size WxH` to fit the menu
 into the space a small screen would leave, for example `--size 614x695` for
-1024 × 768 with a 48 px panel. Settings are not saved.
+1024 × 768 with a 48 px panel, and `--icon-size small|medium|large`. Settings
+are not saved.
 
 ## Code style
 

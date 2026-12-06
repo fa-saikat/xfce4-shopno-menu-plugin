@@ -82,6 +82,7 @@ Also:
 - **Settings dialogs stay out of All apps** but show up in search, like
   settings pages in Windows 11 (can be turned off).
 - Follows your **GTK theme** (light or dark) and **icon theme**.
+- **Small, medium or large app icons**, set in Properties.
 - Optional **background blur** with [picom](https://github.com/yshui/picom).
 - Opens with the **Super key**, and works fully from the keyboard: type to
   search, arrow keys to move, Escape to go back.
@@ -101,9 +102,9 @@ available, and the screenshot button needs `xfce4-screenshooter`.
 Compared with [Whisker Menu](https://github.com/gottcode/xfce4-whiskermenu-plugin),
 Shopno Menu does much less today:
 
-- **Few settings.** Properties has the panel icon, the Recent row, settings
-  dialogs and blur. There are no options for the menu's size, layout, columns,
-  icon sizes or position. You can restyle it with CSS (see
+- **Few settings.** Properties has the panel icon, the app icon size, the
+  Recent row, settings dialogs and blur. There are no options for the menu's
+  size, layout, columns or position. You can restyle it with CSS (see
   [Theming](#theming)), but that is for people comfortable editing `gtk.css`.
 - **No size option.** The menu is 720 × 720 pixels. On smaller screens it
   shrinks to fit (down to 480 × 480), but you can't pick its size yourself.

@@ -256,6 +256,25 @@ window:not(.composited) .shopno-menu-footer {
   padding-left: 8px;
 }
 
+/* Icon size presets; medium uses the rules above. The large category
+ * preview keeps four cards in a row at the full menu width. */
+
+.icons-small .shopno-app-tile.grid {
+  padding: 8px 4px 6px 4px;
+}
+
+.icons-small .shopno-category-preview {
+  padding: 18px 24px;
+}
+
+.icons-large .shopno-app-tile.grid {
+  padding: 14px 4px 12px 4px;
+}
+
+.icons-large .shopno-category-preview {
+  padding: 22px 24px;
+}
+
 /* Compact: the menu shrank to fit a small screen */
 
 .compact .shopno-menu-header {

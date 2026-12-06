@@ -31,6 +31,7 @@ static gboolean opt_no_grab = FALSE;
 static gboolean opt_no_recent = FALSE;
 static gchar  **opt_pinned = NULL;
 static gchar   *opt_size = NULL;
+static gchar   *opt_icon_size = NULL;
 
 static const GOptionEntry entries[] =
 {
@@ -38,6 +39,7 @@ static const GOptionEntry entries[] =
   { "no-grab", 0, 0, G_OPTION_ARG_NONE, &opt_no_grab, "Do not grab the keyboard and pointer", NULL },
   { "no-recent", 0, 0, G_OPTION_ARG_NONE, &opt_no_recent, "Hide the recent apps row", NULL },
   { "size", 0, 0, G_OPTION_ARG_STRING, &opt_size, "Space the menu may use, as on a small screen", "WxH" },
+  { "icon-size", 0, 0, G_OPTION_ARG_STRING, &opt_icon_size, "App icon size: small, medium or large", "SIZE" },
   { "pin", 0, 0, G_OPTION_ARG_STRING_ARRAY, &opt_pinned, "Pin a desktop id (repeatable)", "ID" },
   { NULL }
 };
@@ -71,6 +73,7 @@ main (int    argc,
   g_object_set (settings,
                 "enable-blur", opt_blur,
                 "show-recent", !opt_no_recent,
+                "icon-size", opt_icon_size,
                 NULL);
   if (opt_pinned == NULL)
     opt_pinned = shopno_default_apps_get_pins ();
@@ -88,6 +91,7 @@ main (int    argc,
   g_object_unref (settings);
   g_strfreev (opt_pinned);
   g_free (opt_size);
+  g_free (opt_icon_size);
 
   return 0;
 }
