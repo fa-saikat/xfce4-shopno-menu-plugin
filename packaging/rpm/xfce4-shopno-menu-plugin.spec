@@ -1,5 +1,5 @@
 Name:           xfce4-shopno-menu-plugin
-Version:        0.2.1
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Windows 11 style Start menu for the Xfce panel
 
@@ -53,6 +53,10 @@ picom. It follows the GTK and icon theme.
 %{_datadir}/icons/hicolor/scalable/apps/shopno-menu.svg
 
 %changelog
+* Sun Dec 06 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.3.0-1
+- Fit the menu on small screens, with tighter spacing when it shrinks
+- App icon size setting in Properties: small, medium or large
+
 * Wed Nov 25 2026 FA Saikat <fahimabrar.saikat@gmail.com> - 0.2.1-1
 - Draw the footer icons at 16 px so the power icon matches the others
 
