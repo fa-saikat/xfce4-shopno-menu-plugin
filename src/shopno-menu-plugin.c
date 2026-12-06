@@ -251,16 +251,90 @@ shopno_menu_plugin_create_window_idle (gpointer data)
 
 
 
+/* The usable part of the button's monitor, without reserved panel space */
+static gboolean
+shopno_menu_plugin_get_workarea (ShopnoMenuPlugin *self,
+                                 GdkRectangle     *area)
+{
+  GdkWindow  *window = gtk_widget_get_window (self->button);
+  GdkMonitor *monitor;
+
+  if (window == NULL)
+    return FALSE;
+
+  monitor = gdk_display_get_monitor_at_window (gtk_widget_get_display (self->button), window);
+  if (monitor == NULL)
+    return FALSE;
+
+  gdk_monitor_get_workarea (monitor, area);
+
+  return TRUE;
+}
+
+
+
+/* Shrink the menu on small screens, so that it fits between the panel and
+ * the far edge of the work area with a gap on both sides */
+static void
+shopno_menu_plugin_fit_window (ShopnoMenuPlugin *self)
+{
+  GdkRectangle  area;
+  GtkAllocation alloc;
+  gint          x, y;
+  gint          width, height;
+
+  if (!shopno_menu_plugin_get_workarea (self, &area))
+    return;
+
+  gdk_window_get_origin (gtk_widget_get_window (self->button), &x, &y);
+  gtk_widget_get_allocation (self->button, &alloc);
+  if (!gtk_widget_get_has_window (self->button))
+    {
+      x += alloc.x;
+      y += alloc.y;
+    }
+
+  /* At most 60% of the screen width, so on 1024 px it stays a menu
+   * rather than covering most of the screen */
+  width = MIN (area.width - 2 * POPUP_GAP, area.width * 3 / 5);
+  height = area.height - 2 * POPUP_GAP;
+
+  /* The button edge, not the work area, bounds the side facing the panel:
+   * a panel that reserves no space is still inside the work area */
+  switch (xfce_panel_plugin_arrow_type (XFCE_PANEL_PLUGIN (self)))
+    {
+    case GTK_ARROW_UP:
+      height = MIN (height, y - area.y - 2 * POPUP_GAP);
+      break;
+
+    case GTK_ARROW_DOWN:
+      height = MIN (height, area.y + area.height - (y + alloc.height) - 2 * POPUP_GAP);
+      break;
+
+    case GTK_ARROW_LEFT:
+      width = MIN (width, x - area.x - 2 * POPUP_GAP);
+      break;
+
+    case GTK_ARROW_RIGHT:
+      width = MIN (width, area.x + area.width - (x + alloc.width) - 2 * POPUP_GAP);
+      break;
+
+    default:
+      break;
+    }
+
+  shopno_menu_window_set_size_limit (SHOPNO_MENU_WINDOW (self->window), width, height);
+}
+
+
+
 static void
 shopno_menu_plugin_add_gap (ShopnoMenuPlugin *self,
                             gint             *x,
                             gint             *y)
 {
-  GdkDisplay     *display = gtk_widget_get_display (self->button);
-  GdkMonitor     *monitor;
-  GdkRectangle    geometry;
-  GtkRequisition  size;
-  gboolean        horizontal = TRUE;
+  GdkRectangle   area;
+  GtkRequisition size;
 
   /* Move the menu away from the panel, on the side it opens towards */
   switch (xfce_panel_plugin_arrow_type (XFCE_PANEL_PLUGIN (self)))
@@ -275,30 +349,24 @@ shopno_menu_plugin_add_gap (ShopnoMenuPlugin *self,
 
     case GTK_ARROW_LEFT:
       *x -= POPUP_GAP;
-      horizontal = FALSE;
       break;
 
     case GTK_ARROW_RIGHT:
       *x += POPUP_GAP;
-      horizontal = FALSE;
       break;
 
     default:
       break;
     }
 
-  /* and keep it clear of the screen edges along the panel */
-  monitor = gdk_display_get_monitor_at_window (display, gtk_widget_get_window (self->button));
-  if (monitor == NULL)
+  /* and keep it inside the work area on both axes, clear of the edges */
+  if (!shopno_menu_plugin_get_workarea (self, &area))
     return;
 
-  gdk_monitor_get_geometry (monitor, &geometry);
   gtk_widget_get_preferred_size (self->window, NULL, &size);
 
-  if (horizontal)
-    *x = MAX (geometry.x + POPUP_GAP, MIN (*x, geometry.x + geometry.width - size.width - POPUP_GAP));
-  else
-    *y = MAX (geometry.y + POPUP_GAP, MIN (*y, geometry.y + geometry.height - size.height - POPUP_GAP));
+  *x = MAX (area.x + POPUP_GAP, MIN (*x, area.x + area.width - size.width - POPUP_GAP));
+  *y = MAX (area.y + POPUP_GAP, MIN (*y, area.y + area.height - size.height - POPUP_GAP));
 }
 
 
@@ -315,6 +383,7 @@ shopno_menu_plugin_popup (ShopnoMenuPlugin *self)
   xfce_panel_plugin_block_autohide (XFCE_PANEL_PLUGIN (self), TRUE);
   gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->button), TRUE);
 
+  shopno_menu_plugin_fit_window (self);
   xfce_panel_plugin_position_widget (XFCE_PANEL_PLUGIN (self), self->window, self->button, &x, &y);
   shopno_menu_plugin_add_gap (self, &x, &y);
   shopno_menu_window_popup (SHOPNO_MENU_WINDOW (self->window), x, y);

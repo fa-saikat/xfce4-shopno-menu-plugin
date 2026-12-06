@@ -30,6 +30,10 @@ void       shopno_menu_window_popup          (ShopnoMenuWindow   *window,
                                               gint                x,
                                               gint                y);
 
+void       shopno_menu_window_set_size_limit (ShopnoMenuWindow   *window,
+                                              gint                max_width,
+                                              gint                max_height);
+
 void       shopno_menu_window_set_grab_input (ShopnoMenuWindow   *window,
                                               gboolean            grab_input);
 
